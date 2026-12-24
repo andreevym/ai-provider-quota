@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh Agents Z.ai quota every two minutes
+
+[Timer]
+OnStartupSec=30s
+OnCalendar=*-*-* *:0/2:00
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

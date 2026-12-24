@@ -1,0 +1,107 @@
+.agents-bar { spacing: 7px; }
+.agents-bar-label { font-size: 12px; font-weight: 500; }
+.agents-bar-quota { spacing: 4px; }
+.agents-menu .popup-menu-content {
+  background-color: #191c24; color: #e6e7ed;
+  border: 1px solid rgba(190, 199, 220, 0.17); border-radius: 18px;
+  padding: 0;
+}
+.agents-container { padding: 18px; }
+.agents-content { width: 360px; spacing: 14px; color: #e6e7ed; }
+.agents-hero { spacing: 12px; }
+.agents-hero-icon { color: #c8cde0; }
+.agents-titles { spacing: 2px; }
+.agents-title { font-size: 22px; font-weight: 700; }
+.agents-eyebrow { font-size: 12px; font-weight: 500; color: #b7bed3; }
+.agents-privacy { font-size: 12px; color: #b7bed3; }
+.agents-section { font-size: 12px; font-weight: 700; color: #b7bed3; }
+.agents-controls { spacing: 4px; }
+.agents-icon-button {
+  border: 1px solid rgba(160, 170, 196, 0.17); border-radius: 9px;
+  padding: 8px; color: #b7bed3; background-color: rgba(160, 170, 196, 0.04);
+}
+.agents-icon-button:hover, .agents-icon-button:focus { background-color: rgba(160, 170, 196, 0.17); color: #ffffff; }
+.agents-icon-button:active { background-color: rgba(160, 170, 196, 0.24); }
+.agents-providers { spacing: 8px; }
+.agents-harnesses { spacing: 6px; }
+.agents-harness { spacing: 10px; padding: 2px 2px; }
+.agents-provider {
+  spacing: 10px; padding: 12px 14px;
+  background-color: rgba(160, 170, 196, 0.045);
+  border: 1px solid rgba(160, 170, 196, 0.12); border-radius: 12px;
+}
+.agents-provider-heading { spacing: 10px; }
+.agents-provider-copy { spacing: 1px; }
+.agents-provider-name { font-size: 15px; font-weight: 600; }
+.agents-mark {
+  min-width: 22px; min-height: 22px; font-size: 12px; font-weight: 700;
+  color: #e6e7ed; background-color: rgba(160, 170, 196, 0.16); border-radius: 7px;
+  text-align: center;
+}
+.agents-plan { font-size: 11px; color: #c5cce0; padding: 3px 7px; border-radius: 5px; background-color: rgba(160, 170, 196, 0.10); }
+.agents-quota { spacing: 6px; }
+.agents-window-label { color: #c5cce0; font-size: 12px; }
+.agents-percent { font-size: 13px; font-weight: 700; color: #e6e7ed; }
+.agents-danger { color: #e9787d; }
+.agents-meter { min-height: 8px; }
+.agents-reset { font-size: 12px; color: #aeb6cb; }
+.agents-runtime { font-size: 12px; color: #aeb6cb; }
+.agents-status { font-size: 12px; color: #d0c2b8; }
+.agents-signin { font-size: 11px; font-weight: 600; color: #de9d7e; padding: 6px 10px; border: 1px solid rgba(222, 157, 126, 0.25); border-radius: 7px; }
+.agents-signin:hover, .agents-signin:focus { background-color: rgba(222, 157, 126, 0.13); }
+.agents-separator { height: 1px; background-color: rgba(160, 170, 196, 0.14); }
+.agents-footer, .agents-accounts { spacing: 12px; }
+.agents-actions { spacing: 8px; }
+.agents-action {
+  padding: 10px 12px; border-radius: 9px; border: 1px solid rgba(160, 170, 196, 0.17);
+  color: #c5cce0; font-size: 12px; background-color: rgba(160, 170, 196, 0.04);
+}
+.agents-action:hover, .agents-action:focus { color: #ffffff; background-color: rgba(160, 170, 196, 0.16); }
+.agents-updated { font-size: 12px; color: #aeb6cb; }
+.agents-source { spacing: 8px; padding: 12px; border: 1px solid rgba(160, 170, 196, 0.14); border-radius: 14px; }
+.agents-source-name { font-size: 15px; font-weight: 700; }
+.agents-address { font-size: 12px; color: #aeb6cb; }
+.agents-entry { min-height: 32px; }
+.agents-add { padding: 10px 12px; border-radius: 10px; background-color: #3584e4; color: #ffffff; text-align: center; }
+.agents-form { spacing: 8px; }
+.agents-light .agents-source { border-color: rgba(40, 45, 60, 0.12); background-color: #ffffff; }
+.agents-light .agents-address { color: #555e71; }
+.agents-light .popup-menu-content { background-color: #faf9f7; color: #303541; border-color: rgba(40, 45, 60, 0.16); }
+.agents-light .agents-content { color: #303541; }
+.agents-light .agents-title, .agents-light .agents-provider-name, .agents-light .agents-percent, .agents-light .agents-mark { color: #303541; }
+.agents-light .agents-eyebrow, .agents-light .agents-privacy, .agents-light .agents-section, .agents-light .agents-reset, .agents-light .agents-updated { color: #555e71; }
+.agents-light .agents-window-label, .agents-light .agents-action, .agents-light .agents-icon-button, .agents-light .agents-hero-icon { color: #555e71; }
+.agents-light .agents-plan { color: #3f4656; }
+.agents-light .agents-runtime { color: #555e71; }
+.agents-light .agents-status { color: #6d5648; }
+.agents-light .agents-mark { background-color: rgba(40, 45, 60, 0.08); }
+.agents-light .agents-signin { color: #a35e40; }
+.agents-light .agents-danger { color: #bd444b; }
+
+/* Restore roomy padding on the screen-share/recording pills: the global
+   Just Perfection panel-button-padding squeeze (4px) makes their orange
+   background hug the icon and look clipped. The ID selector outranks the
+   extension class, so these two pills keep their intended shape. */
+#panel .panel-button.screen-recording-indicator,
+#panel .panel-button.screen-sharing-indicator {
+    -natural-hpadding: 12px;
+    -minimum-hpadding: 6px;
+}
+
+
+/* Uniform panel rhythm: every button gets exactly 6px per side regardless of
+   its type (PanelMenu, legacy XEmbed tray, extension-made), overriding the
+   mixed -hpadding values that made some icons look far apart and others
+   squeezed. #panel outranks Just Perfection's class-based rules. */
+#panel .panel-button {
+    -natural-hpadding: 7px;
+    -minimum-hpadding: 7px;
+}
+/* The theme gives .system-status-icon its own padding (0 6px), which stacks
+   with the button padding — icons using it look twice as wide-spaced as
+   buttons with custom content. Neutralize so only the 6px button rule
+   decides the rhythm. */
+#panel .panel-button .system-status-icon {
+    padding: 0;
+    margin: 0;
+}

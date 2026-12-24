@@ -1,0 +1,28 @@
+services:
+  agentboard:
+    restart: unless-stopped
+    build: .
+    ports:
+      - "127.0.0.1:38741:38741"
+    environment:
+      HOME: /host
+      CODEX_HOME: /host/.codex
+      GROK_HOME: /host/.grok
+      ZCODE_HOME: /host/.zcode
+      ANTIGRAVITY_HOME: /host/.gemini/antigravity
+      CLAUDE_HOME: /host/.claude
+      CURSOR_HOME: /host/.cursor
+      AGENTBOARD_STATE: /data/connections.json
+      AGENTBOARD_PROC: /host/proc
+      AGENTBOARD_UID: ${UID:-10001}
+      AGENTBOARD_GID: ${GID:-10001}
+      AGENTBOARD_GROK: /host/.grok/bin/grok
+    volumes:
+      - agentboard-state:/data
+      - /proc:/host/proc:ro
+    pid: host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  agentboard-state:

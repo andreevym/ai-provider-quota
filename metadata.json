@@ -1,0 +1,10 @@
+{
+  "uuid": "codex-offline@local",
+  "name": "Agents",
+  "description": "Local agent quotas and runtime counts from the AI Provider Quota backend. Optional Z.ai quota via GNOME Keyring.",
+  "version": 6,
+  "shell-version": [
+    "49"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.codexoffline"
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Agents Z.ai Coding Plan quota
+ConditionPathExists=%h/.config/agentboard/zai-enabled
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/gjs -m %h/.local/share/gnome-shell/extensions/codex-offline@local/zai-sync.js
+TimeoutStartSec=40
+UMask=0077
+NoNewPrivileges=true
+LimitCORE=0

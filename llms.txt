@@ -1,0 +1,11 @@
+# AI Provider Quota
+
+Local AI quota and agent-count viewer. The Rust collector `agentboard` never reads provider tokens. Only the [optional GNOME helper](SECURITY.md#optional-zai-helper) may use a Z.ai key for Coding Plan quota. Missing quota stays empty.
+
+## Docs
+
+- [README.md](README.md): install and what the page shows
+- [AGENTS.md](AGENTS.md): rules for coding agents
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to propose a change
+- [SECURITY.md](SECURITY.md): allowlist, mounts, and bind rules
+- [docs/architecture.md](docs/architecture.md): collector, board JSON, and display clients

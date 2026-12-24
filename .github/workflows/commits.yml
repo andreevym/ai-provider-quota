@@ -1,0 +1,57 @@
+name: Commit messages and privacy
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  conventional-commits:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check non-merge commit subjects
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git log --no-merges --format='%h %s' "$BASE..$HEAD_SHA" |
+          while read -r sha subject; do
+            pattern='^[a-z][a-z0-9-]*(\([^)]+\))?!?: [^[:space:]]'
+            if [[ ! "$subject" =~ $pattern ]]; then
+              echo "::error::Commit $sha needs a subject like fix(gnome): handle missing quota"
+              exit 1
+            fi
+          done
+  privacy:
+    if: github.event_name == 'pull_request' || !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test privacy checks
+        run: python3 tests/privacy-test.py
+      - name: Check pull request commits
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/check-privacy.py "$BASE" "$HEAD_SHA"
+      - name: Check all reachable commits on push
+        if: github.event_name == 'push'
+        run: |
+          tip=HEAD
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tip="$GITHUB_REF"
+          fi
+          python3 scripts/check-privacy.py --root "$tip" "$GITHUB_REF"

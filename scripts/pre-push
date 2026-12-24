@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+# Check the actual pushed tips, including new branches and rewritten history.
+while read -r local_ref local_oid remote_ref remote_oid; do
+    case "$local_oid" in
+        *[!0]*) ;;
+        *) continue ;; # A deletion sends no new objects.
+    esac
+    if ! python3 scripts/check-privacy.py --root "$local_oid" "$remote_ref" </dev/null; then
+        echo 'Push blocked. Resolve privacy findings or scanner errors first.' >&2
+        exit 1
+    fi
+done

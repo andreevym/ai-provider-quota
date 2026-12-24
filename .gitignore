@@ -1,0 +1,12 @@
+/backend/target
+/research_notes
+/reports
+/backend/.gstack
+.gstack/
+.env
+*.pem
+auth.json
+connections.json
+docker-compose.override.yml
+/.codegraph/
+/.idea/

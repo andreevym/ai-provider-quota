@@ -1,0 +1,1 @@
+Read AGENTS.md before changing this repository. AI Provider Quota is open to AI coding agents. The collector command is agentboard. Do not read provider tokens, do not open credential files, and do not start any command outside the allowlist in AGENTS.md and SECURITY.md.

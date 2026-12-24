@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install GJS dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gjs gir1.2-secret-1 gir1.2-soup-3.0
+      - run: make test
+      - name: Docker permission check
+        run: |
+          docker build -t agentboard-test .
+          docker run --rm -e AGENTBOARD_UID=1000 -e AGENTBOARD_GID=1000 agentboard-test sh -c 'test "$(id -u)" = "1000" && test "$(id -g)" = "1000" && touch /data/agentboard-write-test'

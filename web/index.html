@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Provider Quota</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font: 16px/1.45 sans-serif; background: #14171f; color: #e6e7ed; }
+    main { max-width: 720px; margin: 0 auto; padding: 28px 20px 48px; }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    h2 { margin: 28px 0 10px; font-size: 15px; font-weight: 650; }
+    .privacy, .card { background: #1c2130; border: 1px solid #2c3448; border-radius: 12px; padding: 14px 16px; }
+    .privacy { margin: 16px 0 8px; }
+    .muted { color: #b7bed3; }
+    .row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .meter { height: 8px; background: #2c3448; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+    .meter > span { display: block; height: 100%; background: #7ec8c3; }
+    .meter.low > span { background: #e9787d; }
+    button { background: #2a3348; color: #e6e7ed; border: 1px solid #3b4660; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #8eb4ff; outline-offset: 2px; }
+    code { font-family: ui-monospace, monospace; font-size: 13px; }
+    ul { padding-left: 18px; }
+    .stack { display: grid; gap: 10px; }
+    [hidden] { display: none !important; }
+    .actions { display: flex; gap: 8px; }
+    .loader { display: flex; align-items: center; gap: 10px; }
+    .loader::before { content: ""; width: 14px; height: 14px; border: 2px solid #3b4660; border-top-color: #7ec8c3; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AI Provider Quota</h1>
+    <p class="muted">Remaining quota and running agents from each Agentboard source.</p>
+    <h2>Sources</h2>
+    <div class="stack" id="sources"><p class="muted loader" id="sources-loading">Loading data from this computer…</p></div>
+    <div class="card" id="add-source">
+      <strong id="source-form-title">Add source</strong>
+      <p class="muted">Check the address first. Save stays unavailable until Agentboard answers.</p>
+      <p><input id="source-name" placeholder="Name"> <input id="source-host" placeholder="IP" value="127.0.0.1"> <input id="source-port" placeholder="Port"></p>
+      <button id="source-check" type="button">Check</button>
+      <button id="source-save" type="button" disabled>Save</button>
+      <p class="muted" id="source-status"></p>
+    </div>
+    <section class="privacy" id="privacy">
+      The Docker backend does not read or use your provider tokens. The optional GNOME helper uses a separate key only for Z.ai quota.
+    </section>
+    <h2 hidden>Providers</h2>
+    <div class="stack" id="providers" hidden></div>
+    <h2 hidden>Harnesses</h2>
+    <div class="stack" id="harnesses" hidden></div>
+    <h2>Commands this app may run</h2>
+    <ul id="allowlist"></ul>
+    <p class="muted">Restrict the list with <code>AGENTBOARD_ALLOW</code>. Only installed tools are shown.</p>
+    <p class="muted" id="updated"></p>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const harnessProvider = {codex: 'codex', grok: 'grok', antigravity: 'antigravity', zcode: 'glm', claude: 'claude', cursor: 'cursor', muse: 'muse', pi: 'pi'};
+    function pct(value) {
+      return typeof value === 'number' ? Math.floor(value) + '%' : '—';
+    }
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+    function counts(item) {
+      return `${esc(item.agents)} agents · ${esc(item.subagents)} subagents`;
+    }
+    function statusText(item) {
+      if (item.stale) return 'Last known quota';
+      if (item.status === 'ok') return '';
+      if (item.status === 'offline') return 'Quota not connected';
+      if (item.status === 'empty') return 'No quota data';
+      return item.message || item.status || '';
+    }
+    async function post(path) {
+      await fetch(path, { method: 'POST', headers: { 'X-Agentboard': '1' } });
+      await refresh();
+    }
+    let checkedSource = null;
+    let editingId = null;
+    function sourceBody() {
+      return {
+        name: $('source-name').value.trim(),
+        host: $('source-host').value.trim(),
+        port: Number.parseInt($('source-port').value.trim(), 10),
+      };
+    }
+    async function postJson(path, body) {
+      const response = await fetch(path, {
+        method: 'POST',
+        headers: { 'X-Agentboard': '1', 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await response.json().catch(() => ({}));
+      return { ok: response.ok, data };
+    }
+    $('source-check').onclick = async () => {
+      checkedSource = null;
+      $('source-save').disabled = true;
+      const result = await postJson('/api/sources/check', sourceBody());
+      if (result.ok && result.data.ok) {
+        checkedSource = sourceBody();
+        $('source-status').textContent = 'Agentboard answered. This source can be saved.';
+        $('source-save').disabled = false;
+        return;
+      }
+      $('source-status').textContent = result.data.error || 'The address did not answer in Agentboard format.';
+    };
+    function startEdit(id, name, host, port) {
+      editingId = id;
+      checkedSource = null;
+      $('source-form-title').textContent = 'Edit source';
+      $('source-name').value = name;
+      $('source-host').value = host;
+      $('source-port').value = String(port);
+      $('source-save').disabled = true;
+      $('source-status').textContent = 'Check the new address before saving.';
+    }
+    async function removeSource(id) {
+      const result = await postJson(`/api/sources/${id}/remove`, {});
+      if (!result.ok) {
+        $('source-status').textContent = result.data.error || 'The source was not removed.';
+        return;
+      }
+      if (editingId === id) {
+        editingId = null;
+        $('source-form-title').textContent = 'Add source';
+      }
+      await refresh();
+    }
+    $('source-save').onclick = async () => {
+      if (!checkedSource) return;
+      const path = editingId ? `/api/sources/${editingId}/update` : '/api/sources';
+      const result = await postJson(path, checkedSource);
+      if (!result.ok) {
+        $('source-status').textContent = result.data.error || 'The source was not saved.';
+        $('source-save').disabled = true;
+        return;
+      }
+      checkedSource = null;
+      editingId = null;
+      $('source-form-title').textContent = 'Add source';
+      $('source-save').disabled = true;
+      $('source-status').textContent = 'Source saved.';
+      await refresh();
+    };
+    function renderProviders(providers, local) {
+      return (providers || []).map((item) => {
+        const windows = (item.windows || []).map((window) => {
+          const left = typeof window.remaining === 'number' ? Math.max(0, Math.min(100, window.remaining)) : 0;
+          return `<div>${esc(window.label)} · ${pct(window.remaining)} left<div class="meter${left <= 10 ? ' low' : ''}"><span style="width:${left}%"></span></div></div>`;
+        }).join('');
+        const action = !local ? '' : item.connected
+          ? `<button onclick="post('/api/providers/${esc(item.id)}/disconnect')">Disconnect</button>`
+          : `<button onclick="post('/api/providers/${esc(item.id)}/connect')">Connect</button>`;
+        const status = statusText(item);
+        return `<div class="card"><div class="row"><strong>${esc(item.name)}</strong>${action}</div>${status ? `<div class="muted">${esc(status)}</div>` : ''}${windows}</div>`;
+      }).join('') || '<p class="muted">No quota to show.</p>';
+    }
+    async function refresh() {
+      if (!$('sources').querySelector('.card'))
+        $('sources').innerHTML = '<p class="muted loader" id="sources-loading">Loading data from this computer…</p>';
+      else
+        $('updated').textContent = 'Updating data from this computer…';
+      const response = await fetch('/api/board');
+      const data = await response.json();
+      const sources = data.sources || [];
+      $('sources').innerHTML = sources.map((source) => {
+        const address = source.local ? 'first source' : `${esc(source.host)}:${esc(source.port)}`;
+        const manage = source.local ? '' : `<div class="actions"><button type="button" data-edit="${esc(source.id)}">Edit</button><button type="button" data-remove="${esc(source.id)}">Remove</button></div>`;
+        if (source.status !== 'online')
+          return `<div class="card"><div class="row"><strong>${esc(source.name)}</strong><span class="muted">${esc(source.status === 'invalid' ? 'Wrong format' : 'No reply')}</span></div><div class="muted">${esc(address)}</div><div class="muted">${esc(source.message || 'Quota and agent counts stay empty.')}</div>${manage}</div>`;
+        const tools = (source.harnesses || []).map((item) =>
+          `<div class="row"><span>${esc(item.name)}</span><span class="muted">${counts(item)}</span></div>`
+        ).join('') || '<p class="muted">No harness stats</p>';
+        return `<div class="card"><div class="row"><strong>${esc(source.name)}</strong><span class="muted">${esc(address)}</span></div>${manage}<h2>Quota</h2>${renderProviders(source.providers, source.local)}<h2>Local tools</h2>${tools}</div>`;
+      }).join('') || '<p class="muted">No sources yet.</p>';
+      for (const button of $('sources').querySelectorAll('[data-edit]')) {
+        const source = sources.find((item) => item.id === button.getAttribute('data-edit'));
+        if (source)
+          button.onclick = () => startEdit(source.id, source.name, source.host, source.port);
+      }
+      for (const button of $('sources').querySelectorAll('[data-remove]'))
+        button.onclick = () => removeSource(button.getAttribute('data-remove'));
+      const providers = data.providers || [];
+      const visible = new Set(providers.map((item) => item.id));
+      $('providers').innerHTML = providers.map((item) => {
+        const windows = (item.windows || []).map((window) => {
+          const left = typeof window.remaining === 'number' ? Math.max(0, Math.min(100, window.remaining)) : 0;
+          return `<div>${esc(window.label)} · ${pct(window.remaining)} left<div class="meter${left <= 10 ? ' low' : ''}"><span style="width:${left}%"></span></div></div>`;
+        }).join('');
+        const action = item.connected
+          ? `<button onclick="post('/api/providers/${esc(item.id)}/disconnect')">Disconnect</button>`
+          : `<button onclick="post('/api/providers/${esc(item.id)}/connect')">Connect</button>`;
+        const status = statusText(item);
+        return `<div class="card"><div class="row"><strong>${esc(item.name)}</strong>${action}</div>${status ? `<div class="muted">${esc(status)}</div>` : ''}${windows}</div>`;
+      }).join('') || '<p class="muted">No installed provider on this computer.</p>';
+      $('harnesses').innerHTML = (data.harnesses || []).map((item) =>
+        `<div class="card"><div class="row"><strong>${esc(item.name)}</strong><span class="muted">${counts(item)}</span></div></div>`
+      ).join('') || '<p class="muted">No installed harness on this computer.</p>';
+      $('allowlist').innerHTML = (data.allowlist || []).map((item) =>
+        `<li><code>${esc(item.bin)} ${esc((item.args || []).join(' '))}</code></li>`
+      ).join('') || '<li class="muted">No allowlisted command is enabled.</li>';
+      $('updated').textContent = data.updatedAt ? 'Updated from the local backend' : 'No quota timestamp yet';
+    }
+    refresh().catch(() => {
+      $('sources').innerHTML = '<p class="muted">Could not load data from this computer.</p>';
+      $('updated').textContent = 'Backend unavailable';
+    });
+    setInterval(() => refresh().catch(() => { $('updated').textContent = 'Backend unavailable'; }), 60000);
+  </script>
+</body>
+</html>

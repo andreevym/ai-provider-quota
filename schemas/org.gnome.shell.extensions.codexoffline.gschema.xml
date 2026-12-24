@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.codexoffline" path="/org/gnome/shell/extensions/codexoffline/">
+    <key name="show-codex" type="b"><default>true</default><summary>Show Codex</summary></key>
+    <key name="show-grok" type="b"><default>true</default><summary>Show Grok</summary></key>
+    <key name="show-antigravity" type="b"><default>true</default><summary>Show Antigravity</summary></key>
+    <key name="show-glm" type="b"><default>true</default><summary>Show GLM</summary></key>
+    <key name="show-claude" type="b"><default>true</default><summary>Show Claude</summary></key>
+    <key name="show-cursor" type="b"><default>true</default><summary>Show Cursor</summary></key>
+    <key name="show-muse" type="b"><default>true</default><summary>Show Muse</summary></key>
+    <key name="show-pi" type="b"><default>true</default><summary>Show Pi</summary></key>
+    <key name="show-harness-codex" type="b"><default>true</default><summary>Show Codex harness</summary></key>
+    <key name="show-harness-grok" type="b"><default>true</default><summary>Show Grok harness</summary></key>
+    <key name="show-harness-antigravity" type="b"><default>true</default><summary>Show Antigravity harness</summary></key>
+    <key name="show-harness-zcode" type="b"><default>true</default><summary>Show ZCode harness</summary></key>
+    <key name="show-harness-claude" type="b"><default>true</default><summary>Show Claude Code harness</summary></key>
+    <key name="show-harness-cursor" type="b"><default>true</default><summary>Show Cursor Agent harness</summary></key>
+    <key name="show-harness-opencode" type="b"><default>true</default><summary>Show OpenCode harness</summary></key>
+    <key name="show-harness-muse" type="b"><default>true</default><summary>Show Muse harness</summary></key>
+    <key name="show-harness-pi" type="b"><default>true</default><summary>Show Pi harness</summary></key>
+    <key name="show-harness-cline" type="b"><default>true</default><summary>Show Cline harness</summary></key>
+    <key name="show-harness-continue" type="b"><default>true</default><summary>Show Continue harness</summary></key>
+    <key name="show-harness-dsh" type="b"><default>true</default><summary>Show DeepSeek harness</summary></key>
+    <key name="show-percentage" type="b">
+      <default>true</default>
+      <summary>Show remaining quota on the top bar</summary>
+    </key>
+    <key name="bar-style" type="s">
+      <choices>
+        <choice value="quota"/>
+        <choice value="agents"/>
+        <choice value="both"/>
+        <choice value="icon"/>
+      </choices>
+      <default>'quota'</default>
+      <summary>Top bar style</summary>
+    </key>
+    <key name="backend-host" type="s">
+      <default>'127.0.0.1'</default>
+      <summary>First source host</summary>
+    </key>
+    <key name="backend-port" type="i">
+      <range min="1" max="65535"/>
+      <default>38741</default>
+      <summary>First source port</summary>
+    </key>
+    <key name="refresh-interval" type="i">
+      <range min="60" max="3600"/>
+      <default>60</default>
+      <summary>Refresh interval in seconds</summary>
+    </key>
+  </schema>
+</schemalist>
